@@ -25,7 +25,7 @@ training = [
   "bitsandbytes>=0.50,<0.52",
   "datasets>=4.4,<5",
   "peft>=0.21,<0.23",
-  "safetensors>=0.7,<1",
+  "safetensors>=0.8,<1",
   "transformers>=5.22,<6"
 ]
 
