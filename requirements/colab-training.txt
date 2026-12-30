@@ -1,0 +1,7 @@
+# Install inside a Colab GPU runtime after checking its preinstalled PyTorch/CUDA.
+accelerate==1.10.1
+bitsandbytes==0.51.0
+datasets==4.5.0
+peft==0.21.2
+safetensors==0.7.0
+transformers==5.22.1

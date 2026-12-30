@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:quality-review-report:1.0",
+  "title": "LiteratureLLM Quality Review Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_schema_version",
+    "source_dataset_sha256",
+    "record_count",
+    "counts",
+    "source_group_coverage",
+    "exact_payload_duplicates",
+    "decision_reasons"
+  ],
+  "properties": {
+    "report_schema_version": {"const": "1.0"},
+    "source_dataset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "record_count": {"type": "integer", "minimum": 0},
+    "counts": {"$ref": "#/$defs/counts"},
+    "source_group_coverage": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/sourceGroupCoverage"}
+    },
+    "exact_payload_duplicates": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/duplicatePayload"}
+    },
+    "decision_reasons": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/decisionReason"}
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quality_status", "training_stage", "path"],
+      "properties": {
+        "quality_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["candidate", "accepted", "rejected"],
+          "properties": {
+            "candidate": {"type": "integer", "minimum": 0},
+            "accepted": {"type": "integer", "minimum": 0},
+            "rejected": {"type": "integer", "minimum": 0}
+          }
+        },
+        "training_stage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["CPT", "SFT", "DPO"],
+          "properties": {
+            "CPT": {"type": "integer", "minimum": 0},
+            "SFT": {"type": "integer", "minimum": 0},
+            "DPO": {"type": "integer", "minimum": 0}
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "sourceGroupCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_group_id", "example_count", "training_stages", "paths"],
+      "properties": {
+        "source_group_id": {"$ref": "#/$defs/nonEmptyString"},
+        "example_count": {"type": "integer", "minimum": 1},
+        "training_stages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["CPT", "SFT", "DPO"]}
+        },
+        "paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "duplicatePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload_sha256", "example_ids"],
+      "properties": {
+        "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "example_ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "decisionReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "count"],
+      "properties": {
+        "status": {"enum": ["candidate", "accepted", "rejected"]},
+        "reason": {"$ref": "#/$defs/nonEmptyString"},
+        "count": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

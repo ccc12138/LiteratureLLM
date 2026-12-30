@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:evaluation-split-manifest:1.0",
+  "title": "LiteratureLLM Evaluation Split Manifest",
+  "description": "Versioned source-group assignments for training and evaluation data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "dataset_id",
+    "source_corpus_sha256",
+    "assignments",
+    "train_segment_ids",
+    "split_method"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "manifest_id": {"$ref": "#/$defs/nonEmptyString"},
+    "dataset_id": {"$ref": "#/$defs/nonEmptyString"},
+    "source_corpus_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "input_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "document_count": {"type": "integer", "minimum": 1},
+    "work_count": {"type": "integer", "minimum": 1},
+    "source_group_strategy": {"$ref": "#/$defs/nonEmptyString"},
+    "segments_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "assignments": {"$ref": "#/$defs/assignments"},
+    "split_config": {"$ref": "#/$defs/splitConfig"},
+    "excluded_groups": {"$ref": "#/$defs/excludedGroups"},
+    "train_segment_ids": {"$ref": "#/$defs/groupIds"},
+    "sealed_test_artifact": {"$ref": "#/$defs/sealedArtifact"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "review_status": {"enum": ["draft", "reviewed"]},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "split_method": {"$ref": "#/$defs/nonEmptyString"}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["split_config"]},
+      "then": {"required": ["review_status", "segments_sha256"]}
+    },
+    {
+      "if": {
+        "required": ["review_status"],
+        "properties": {"review_status": {"const": "reviewed"}}
+      },
+      "then": {"required": ["reviewed_at"]},
+      "else": {"not": {"required": ["reviewed_at"]}}
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "groupIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    },
+    "assignments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train", "development", "sealed_test"],
+      "properties": {
+        "train": {"$ref": "#/$defs/groupIds"},
+        "development": {"$ref": "#/$defs/groupIds"},
+        "sealed_test": {"$ref": "#/$defs/groupIds"}
+      }
+    },
+    "splitConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "grouping_level",
+        "embargo_groups",
+        "train_fraction",
+        "development_fraction",
+        "sealed_test_fraction"
+      ],
+      "properties": {
+        "mode": {
+          "enum": ["work_holdout", "balanced_groups", "contiguous_sections", "contiguous_blocks"]
+        },
+        "grouping_level": {"type": "integer", "minimum": 1},
+        "embargo_groups": {"type": "integer", "minimum": 0},
+        "train_fraction": {"type": "number", "exclusiveMinimum": 0},
+        "development_fraction": {"type": "number", "exclusiveMinimum": 0},
+        "sealed_test_fraction": {"type": "number", "exclusiveMinimum": 0},
+        "seed": {"type": "integer", "minimum": 0},
+        "block_size_characters": {"type": "integer", "minimum": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"mode": {"const": "contiguous_blocks"}}},
+          "then": {"required": ["block_size_characters"]},
+          "else": {"not": {"required": ["block_size_characters"]}}
+        },
+        {
+          "if": {"properties": {"mode": {"enum": ["work_holdout", "balanced_groups"]}}},
+          "then": {"required": ["seed"]},
+          "else": {"not": {"required": ["seed"]}}
+        }
+      ]
+    },
+    "excludedGroups": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_group_id", "reason"],
+        "properties": {
+          "source_group_id": {"$ref": "#/$defs/nonEmptyString"},
+          "reason": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "sealedArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "record_count", "access_level"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "record_count": {"type": "integer", "minimum": 1},
+        "access_level": {"const": "restricted"},
+        "external_reference": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    }
+  }
+}

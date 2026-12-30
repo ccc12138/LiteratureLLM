@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible problem in project tooling.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include private literary text, evaluation cases, credentials, or personal file paths. Use a synthetic example."
+  - type: input
+    id: version
+    attributes:
+      label: Project version or commit
+      placeholder: "0.1.0 or commit hash"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.11"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include commands and synthetic input where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

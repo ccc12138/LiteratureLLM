@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://literature-llm.example/schemas/dataset-manifest.schema.json",
+  "title": "Literature dataset manifest",
+  "description": "A provenance manifest describing one or more literary source documents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "documents"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "collection_id": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "source_license": {"type": "string", "minLength": 1},
+    "metadata": {"type": "object"},
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/document"}
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_id", "path", "work_id", "role", "encoding", "order"],
+      "properties": {
+        "document_id": {"type": "string", "minLength": 1},
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])"
+        },
+        "work_id": {"type": "string", "minLength": 1},
+        "group_id": {"type": "string", "minLength": 1},
+        "split_group": {"type": "string", "minLength": 1},
+        "role": {
+          "enum": [
+            "primary_text",
+            "preface",
+            "front_matter",
+            "afterword",
+            "back_matter",
+            "appendix",
+            "metadata",
+            "notes",
+            "reference",
+            "other"
+          ]
+        },
+        "encoding": {"type": "string", "minLength": 1},
+        "format": {
+          "enum": ["plain_text", "markdown", "html", "json", "jsonl", "csv", "other"]
+        },
+        "order": {"type": "integer", "minimum": 0},
+        "parent_document_id": {"type": "string", "minLength": 1},
+        "exclude_from_training": {"type": "boolean"},
+        "metadata": {"type": "object"}
+      }
+    }
+  }
+}

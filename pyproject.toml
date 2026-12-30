@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "literature-llm"
+version = "0.1.0"
+description = "A reproducible data pipeline for literary-language-model research"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2,<2",
+  "jsonschema>=4.23,<5",
+  "nbformat>=5.10,<6",
+  "pytest>=8,<9",
+  "ruff>=0.9,<1"
+]
+training = [
+  "accelerate>=1.10,<2",
+  "bitsandbytes>=0.50,<0.52",
+  "datasets>=4.4,<5",
+  "peft>=0.21,<0.23",
+  "safetensors>=0.7,<1",
+  "transformers>=5.22,<6"
+]
+
+[project.scripts]
+literature-corpus-audit = "literature_llm.corpus_audit:main"
+literature-corpus-dataset-audit = "literature_llm.dataset_manifest:main"
+literature-corpus-dataset-resolve = "literature_llm.corpus_input:main"
+literature-corpus-prepare = "literature_llm.corpus_prepare:main"
+literature-dragon-raja-findings = "literature_llm.corpus_findings:main"
+literature-corpus-segment = "literature_llm.segment_corpus:main"
+literature-semantic-assets-validate = "literature_llm.semantic_assets:main"
+literature-semantic-research-validate = "literature_llm.semantic_research:main"
+literature-training-data-validate = "literature_llm.training_data:main"
+literature-evaluation-data-validate = "literature_llm.evaluation_data:main"
+literature-corpus-split = "literature_llm.training_pipeline:main"
+literature-corpus-split-review = "literature_llm.training_pipeline:review_main"
+literature-train-qlora = "literature_llm.cpt_qlora:main"
+literature-train-sft-qlora = "literature_llm.cpt_qlora:sft_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

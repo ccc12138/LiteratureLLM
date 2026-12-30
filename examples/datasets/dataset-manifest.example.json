@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "literary-example",
+  "collection_id": "example-collection",
+  "language": "zh-Hans",
+  "title": "Generic literary dataset example",
+  "source_license": "replace-with-your-license",
+  "metadata": {
+    "description": "A multi-document example. Replace these paths with your own files."
+  },
+  "documents": [
+    {
+      "document_id": "work-a-part-1",
+      "path": "texts/work-a-part-1.txt",
+      "work_id": "work-a",
+      "role": "primary_text",
+      "encoding": "utf-8-sig",
+      "format": "plain_text",
+      "order": 0,
+      "metadata": {
+        "title": "Work A, part 1"
+      }
+    },
+    {
+      "document_id": "work-a-appendix",
+      "path": "texts/work-a-appendix.txt",
+      "work_id": "work-a",
+      "role": "appendix",
+      "encoding": "utf-8",
+      "format": "plain_text",
+      "order": 1,
+      "exclude_from_training": true
+    }
+  ]
+}

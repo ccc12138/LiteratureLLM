@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:evaluation-run-report:1.0",
+  "title": "LiteratureLLM Evaluation Run Report",
+  "description": "Per-model evaluation outputs and optional aggregate results for one evaluation dataset version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "dataset_id",
+    "split_manifest_id",
+    "data_split",
+    "evaluation_file_sha256",
+    "evaluated_at",
+    "protocol_version",
+    "models",
+    "case_results"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "report_id": {"$ref": "#/$defs/nonEmptyString"},
+    "dataset_id": {"$ref": "#/$defs/nonEmptyString"},
+    "split_manifest_id": {"$ref": "#/$defs/nonEmptyString"},
+    "data_split": {"enum": ["development", "sealed_test"]},
+    "evaluation_file_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "evaluated_at": {"type": "string", "format": "date-time"},
+    "protocol_version": {"$ref": "#/$defs/nonEmptyString"},
+    "run_configuration": {"type": "object"},
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/model"}
+    },
+    "case_results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/caseResult"}
+    },
+    "aggregate_results": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/aggregateResult"}
+    },
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "role", "inference_configuration"],
+      "properties": {
+        "model_id": {"$ref": "#/$defs/nonEmptyString"},
+        "role": {"enum": ["baseline", "candidate", "reference"]},
+        "base_model_id": {"$ref": "#/$defs/nonEmptyString"},
+        "weights_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "inference_configuration": {"type": "object"}
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "model_id", "benchmark_category", "status", "rubric_scores", "error_tags"],
+      "properties": {
+        "case_id": {"$ref": "#/$defs/nonEmptyString"},
+        "model_id": {"$ref": "#/$defs/nonEmptyString"},
+        "benchmark_category": {"enum": ["A", "B", "C", "D", "E", "F"]},
+        "status": {"enum": ["scored", "not_scored"]},
+        "rubric_scores": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/rubricScore"}
+        },
+        "error_tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "response_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "reviewer_disagreement": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "scored"}}},
+          "then": {"properties": {"rubric_scores": {"minItems": 1}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not_scored"}}},
+          "then": {"properties": {"rubric_scores": {"maxItems": 0}}}
+        }
+      ]
+    },
+    "rubricScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension_id", "value", "evaluator_type", "evaluator_id"],
+      "properties": {
+        "dimension_id": {"$ref": "#/$defs/nonEmptyString"},
+        "value": {"type": ["number", "string"]},
+        "scale": {"$ref": "#/$defs/nonEmptyString"},
+        "evaluator_type": {"enum": ["human", "model", "rule"]},
+        "evaluator_id": {"$ref": "#/$defs/nonEmptyString"},
+        "rationale": {"type": "string"}
+      }
+    },
+    "aggregateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id", "value", "sample_count"],
+      "properties": {
+        "metric_id": {"$ref": "#/$defs/nonEmptyString"},
+        "benchmark_category": {"enum": ["A", "B", "C", "D", "E", "F"]},
+        "capability_tag": {"$ref": "#/$defs/nonEmptyString"},
+        "value": {"type": ["number", "string"]},
+        "unit": {"$ref": "#/$defs/nonEmptyString"},
+        "sample_count": {"type": "integer", "minimum": 1},
+        "interval": {"$ref": "#/$defs/interval"},
+        "reviewer_disagreement": {"$ref": "#/$defs/disagreement"}
+      }
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "upper", "method"],
+      "properties": {
+        "lower": {"type": "number"},
+        "upper": {"type": "number"},
+        "method": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "disagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_count", "summary"],
+      "properties": {
+        "review_count": {"type": "integer", "minimum": 2},
+        "summary": {"$ref": "#/$defs/nonEmptyString"},
+        "agreement_value": {"type": "number"},
+        "agreement_scale": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    }
+  }
+}

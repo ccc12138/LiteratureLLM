@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:evaluation-example:1.0",
+  "title": "LiteratureLLM Evaluation Example",
+  "description": "A dataset-linked evaluation task for development or sealed testing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "dataset_id",
+    "benchmark_category",
+    "data_split",
+    "access_level",
+    "task",
+    "input",
+    "target",
+    "rubric",
+    "source_group_ids",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"$ref": "#/$defs/nonEmptyString"},
+    "dataset_id": {"$ref": "#/$defs/nonEmptyString"},
+    "benchmark_category": {"enum": ["A", "B", "C", "D", "E", "F"]},
+    "data_split": {"enum": ["development", "sealed_test"]},
+    "access_level": {"enum": ["open", "restricted"]},
+    "task": {"$ref": "#/$defs/task"},
+    "input": {"$ref": "#/$defs/input"},
+    "target": {"$ref": "#/$defs/target"},
+    "rubric": {"$ref": "#/$defs/rubric"},
+    "source_group_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    },
+    "source_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/sourceRef"}
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmptyString"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"data_split": {"const": "development"}}},
+      "then": {"properties": {"access_level": {"const": "open"}}}
+    },
+    {
+      "if": {"properties": {"data_split": {"const": "sealed_test"}}},
+      "then": {"properties": {"access_level": {"const": "restricted"}}}
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instruction", "response_mode", "capability_tags"],
+      "properties": {
+        "instruction": {"$ref": "#/$defs/nonEmptyString"},
+        "response_mode": {"enum": ["short_text", "long_text", "structured", "creative"]},
+        "capability_tags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": {"$ref": "#/$defs/nonEmptyString"},
+        "context": {"$ref": "#/$defs/nonEmptyString"},
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/message"}
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "content"],
+      "properties": {
+        "role": {"enum": ["system", "user", "assistant"]},
+        "content": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "reference_answer": {"$ref": "#/$defs/nonEmptyString"},
+        "expected_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "expected_behaviors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        },
+        "known_limits": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimensions"],
+      "properties": {
+        "dimensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/rubricDimension"}
+        },
+        "review_notes": {"type": "string"}
+      }
+    },
+    "rubricDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension_id", "description"],
+      "properties": {
+        "dimension_id": {"$ref": "#/$defs/nonEmptyString"},
+        "description": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_id",
+        "document_id",
+        "source_sha256",
+        "encoding",
+        "start_offset",
+        "end_offset",
+        "offset_unit"
+      ],
+      "properties": {
+        "corpus_id": {"$ref": "#/$defs/nonEmptyString"},
+        "document_id": {"$ref": "#/$defs/nonEmptyString"},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "encoding": {"$ref": "#/$defs/nonEmptyString"},
+        "start_offset": {"type": "integer", "minimum": 0},
+        "end_offset": {"type": "integer", "minimum": 1},
+        "offset_unit": {"const": "unicode_code_point"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["created_by", "method"],
+      "properties": {
+        "created_by": {"enum": ["human", "model", "imported"]},
+        "producer": {"$ref": "#/$defs/nonEmptyString"},
+        "model_id": {"$ref": "#/$defs/nonEmptyString"},
+        "method": {"$ref": "#/$defs/nonEmptyString"},
+        "version": {"$ref": "#/$defs/nonEmptyString"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"created_by": {"const": "model"}}},
+          "then": {"required": ["model_id"]}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "fictional-literary-example-split-v1",
+  "dataset_id": "fictional-literary-example",
+  "source_corpus_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "split_method": "illustrative source-group separation",
+  "train_segment_ids": ["segment-a", "segment-b", "segment-c", "segment-d"],
+  "assignments": {
+    "train": [
+      "group-train-native-001",
+      "group-train-reasoning-001",
+      "group-train-transfer-001",
+      "group-train-critique-001"
+    ],
+    "development": ["group-development-example-001"],
+    "sealed_test": ["group-sealed-example-001"]
+  }
+}

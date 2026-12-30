@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:semantic-asset:1.0",
+  "title": "LiteratureLLM Semantic Asset",
+  "description": "A traceable metadata envelope with an intentionally heterogeneous payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "asset_id",
+    "asset_type",
+    "evidence_type",
+    "source_refs",
+    "provenance",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "asset_id": {"$ref": "#/$defs/nonEmptyString"},
+    "asset_type": {"$ref": "#/$defs/nonEmptyString"},
+    "evidence_type": {
+      "enum": ["explicit", "inferred", "interpretive", "synthetic"]
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/sourceRef"},
+      "uniqueItems": true
+    },
+    "granularity": {
+      "type": "array",
+      "items": {"enum": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]},
+      "uniqueItems": true
+    },
+    "understanding_depth": {
+      "type": "array",
+      "items": {"enum": ["D1", "D2", "D3", "D4", "D5", "D6"]},
+      "uniqueItems": true
+    },
+    "domain_tags": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "related_assets": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/assetRelation"},
+      "uniqueItems": true
+    },
+    "confidence": {
+      "oneOf": [
+        {"type": "number", "minimum": 0, "maximum": 1},
+        {"type": "null"}
+      ]
+    },
+    "review_status": {
+      "enum": ["draft", "pending", "accepted", "rejected"]
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "payload": {
+      "type": "object",
+      "description": "Domain-specific content. Its shape depends on asset_type."
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"evidence_type": {"const": "synthetic"}}},
+      "then": {},
+      "else": {"properties": {"source_refs": {"minItems": 1}}}
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_id",
+        "document_id",
+        "source_sha256",
+        "encoding",
+        "start_offset",
+        "end_offset",
+        "offset_unit"
+      ],
+      "dependentRequired": {
+        "line_start": ["line_end"],
+        "line_end": ["line_start"]
+      },
+      "properties": {
+        "corpus_id": {"$ref": "#/$defs/nonEmptyString"},
+        "document_id": {"$ref": "#/$defs/nonEmptyString"},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "encoding": {"$ref": "#/$defs/nonEmptyString"},
+        "start_offset": {"type": "integer", "minimum": 0},
+        "end_offset": {"type": "integer", "minimum": 1},
+        "offset_unit": {"const": "unicode_code_point"},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1}
+      }
+    },
+    "assetRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_id", "relation_type"],
+      "properties": {
+        "target_id": {"$ref": "#/$defs/nonEmptyString"},
+        "relation_type": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "producer"],
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "model"}}},
+          "then": {"required": ["model_id"]}
+        }
+      ],
+      "properties": {
+        "kind": {
+          "enum": ["human", "model", "rule", "pipeline", "imported"]
+        },
+        "producer": {"$ref": "#/$defs/nonEmptyString"},
+        "model_id": {"$ref": "#/$defs/nonEmptyString"},
+        "prompt_id": {"$ref": "#/$defs/nonEmptyString"},
+        "method": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:research-task:1.0",
+  "title": "LiteratureLLM Semantic Research Task",
+  "description": "A bounded, train-split research question handled by the Semantic Extraction Engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "task_kind",
+    "pass_id",
+    "question",
+    "scope",
+    "priority",
+    "status",
+    "budget",
+    "stop_policy",
+    "created_by"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "task_id": {"$ref": "#/$defs/nonEmptyString"},
+    "task_kind": {"enum": ["coverage", "follow_up", "review", "synthesis"]},
+    "pass_id": {
+      "enum": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09"]
+    },
+    "question": {"$ref": "#/$defs/nonEmptyString"},
+    "scope": {"$ref": "#/$defs/scope"},
+    "parent_task_id": {"$ref": "#/$defs/nonEmptyString"},
+    "trigger_asset_ids": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "focus_tags": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "priority": {"$ref": "#/$defs/priority"},
+    "status": {"enum": ["queued", "in_progress", "completed", "blocked", "stopped"]},
+    "budget": {"$ref": "#/$defs/budget"},
+    "stop_policy": {"$ref": "#/$defs/stopPolicy"},
+    "stop_reason": {
+      "enum": [
+        "evidence_sufficient",
+        "no_new_information",
+        "repetition",
+        "insufficient_evidence",
+        "budget_exhausted",
+        "scope_unavailable",
+        "superseded"
+      ]
+    },
+    "created_by": {"enum": ["human", "orchestrator", "research_agent"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"enum": ["completed", "stopped"]}}},
+      "then": {"required": ["stop_reason"]}
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "data_split", "segment_ids"],
+      "properties": {
+        "dataset_id": {"$ref": "#/$defs/nonEmptyString"},
+        "data_split": {"const": "train"},
+        "segment_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/nonEmptyString"},
+          "uniqueItems": true
+        },
+        "granularity": {
+          "type": "array",
+          "items": {"enum": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]},
+          "uniqueItems": true
+        }
+      }
+    },
+    "priority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "rationale"],
+      "properties": {
+        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "rationale": {"$ref": "#/$defs/nonEmptyString"},
+        "coverage_gap": {"type": "number", "minimum": 0, "maximum": 1},
+        "information_value": {"type": "number", "minimum": 0, "maximum": 1},
+        "uncertainty": {"type": "number", "minimum": 0, "maximum": 1},
+        "conflict": {"type": "number", "minimum": 0, "maximum": 1},
+        "novelty": {"type": "number", "minimum": 0, "maximum": 1},
+        "estimated_cost": {"type": "number", "minimum": 0}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_model_calls", "max_input_tokens", "max_output_tokens"],
+      "properties": {
+        "max_model_calls": {"type": "integer", "minimum": 1},
+        "max_input_tokens": {"type": "integer", "minimum": 1},
+        "max_output_tokens": {"type": "integer", "minimum": 1}
+      }
+    },
+    "stopPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stagnation_rounds", "require_cited_findings"],
+      "properties": {
+        "stagnation_rounds": {"type": "integer", "minimum": 1},
+        "require_cited_findings": {"type": "boolean"},
+        "minimum_independent_sources": {"type": "integer", "minimum": 1},
+        "human_review_required_for_acceptance": {"type": "boolean"}
+      }
+    }
+  }
+}

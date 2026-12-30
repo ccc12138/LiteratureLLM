@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:literaturellm:schemas:training-example:1.0",
+  "title": "LiteratureLLM Training Example",
+  "description": "A source-linked training record with multiple supported content formats.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "example_id",
+    "path",
+    "training_stage",
+    "task",
+    "format",
+    "payload",
+    "source_asset_ids",
+    "source_refs",
+    "source_group_ids",
+    "data_split",
+    "provenance",
+    "quality_control"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "example_id": {"$ref": "#/$defs/nonEmptyString"},
+    "path": {
+      "enum": [
+        "native_corpus",
+        "knowledge_reconstruction",
+        "comprehension_reasoning",
+        "transfer",
+        "creative_generation",
+        "critique_correction"
+      ]
+    },
+    "training_stage": {"enum": ["CPT", "SFT", "DPO"]},
+    "task": {"$ref": "#/$defs/task"},
+    "format": {
+      "enum": [
+        "native_text",
+        "knowledge_article",
+        "research_report",
+        "instruction_response",
+        "multi_turn_dialogue",
+        "completion",
+        "transformation",
+        "scenario_simulation",
+        "positive_negative",
+        "preference_pair"
+      ]
+    },
+    "payload": {"$ref": "#/$defs/payload"},
+    "source_asset_ids": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/sourceRef"},
+      "uniqueItems": true
+    },
+    "source_group_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "data_split": {"const": "train"},
+    "difficulty": {"$ref": "#/$defs/difficulty"},
+    "capability_tags": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "quality_control": {"$ref": "#/$defs/qualityControl"},
+    "parent_example_ids": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonEmptyString"},
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"training_stage": {"const": "CPT"}}},
+      "then": {
+        "properties": {
+          "path": {"enum": ["native_corpus", "knowledge_reconstruction"]},
+          "format": {"enum": ["native_text", "knowledge_article", "research_report"]}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"training_stage": {"const": "DPO"}}},
+      "then": {"properties": {"format": {"const": "preference_pair"}}},
+      "else": {"properties": {"format": {"not": {"const": "preference_pair"}}}}
+    },
+    {
+      "if": {"properties": {"path": {"const": "native_corpus"}}},
+      "then": {
+        "properties": {
+          "format": {"const": "native_text"},
+          "source_refs": {"minItems": 1}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"path": {"const": "critique_correction"}}},
+      "then": {"properties": {"format": {"enum": ["positive_negative", "preference_pair", "instruction_response"]}}}
+    },
+    {
+      "if": {"properties": {"training_stage": {"const": "CPT"}}},
+      "then": {
+        "properties": {
+          "task": {
+            "properties": {"input_mode": {"const": "not_applicable"}}
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"training_stage": {"const": "DPO"}}},
+      "then": {
+        "properties": {
+          "task": {"properties": {"input_mode": {"const": "preference"}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"format": {"const": "native_text"}}},
+      "then": {"properties": {"payload": {"required": ["text"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"enum": ["knowledge_article", "research_report"]}}},
+      "then": {"properties": {"payload": {"required": ["text"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "instruction_response"}}},
+      "then": {"properties": {"payload": {"required": ["prompt", "target"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "multi_turn_dialogue"}}},
+      "then": {"properties": {"payload": {"required": ["messages"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "completion"}}},
+      "then": {"properties": {"payload": {"required": ["prefix", "continuation"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "transformation"}}},
+      "then": {"properties": {"payload": {"required": ["source_text", "instruction", "target"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "scenario_simulation"}}},
+      "then": {"properties": {"payload": {"required": ["scenario", "messages"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "positive_negative"}}},
+      "then": {"properties": {"payload": {"required": ["prompt", "flawed_response", "corrected_response"]}}}
+    },
+    {
+      "if": {"properties": {"format": {"const": "preference_pair"}}},
+      "then": {"properties": {"payload": {"required": ["prompt", "chosen", "rejected"]}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "path": {
+            "enum": [
+              "knowledge_reconstruction",
+              "comprehension_reasoning",
+              "transfer",
+              "creative_generation",
+              "critique_correction"
+            ]
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {"properties": {"source_asset_ids": {"minItems": 1}}},
+          {"properties": {"source_refs": {"minItems": 1}}}
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality_control": {
+            "properties": {"status": {"const": "accepted"}}
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality_control": {
+            "properties": {
+              "checks": {
+                "minItems": 1,
+                "items": {"properties": {"status": {"const": "pass"}}}
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "name", "input_mode"],
+      "properties": {
+        "category": {"$ref": "#/$defs/nonEmptyString"},
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "input_mode": {"enum": ["not_applicable", "closed_book", "context_conditioned", "continuation", "preference"]},
+        "instruction_id": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Model-visible content. Its fields are selected by format.",
+      "properties": {
+        "text": {"$ref": "#/$defs/nonEmptyString"},
+        "prompt": {"$ref": "#/$defs/nonEmptyString"},
+        "target": {"$ref": "#/$defs/nonEmptyString"},
+        "prefix": {"$ref": "#/$defs/nonEmptyString"},
+        "continuation": {"$ref": "#/$defs/nonEmptyString"},
+        "source_text": {"$ref": "#/$defs/nonEmptyString"},
+        "instruction": {"$ref": "#/$defs/nonEmptyString"},
+        "scenario": {"$ref": "#/$defs/nonEmptyString"},
+        "flawed_response": {"$ref": "#/$defs/nonEmptyString"},
+        "corrected_response": {"$ref": "#/$defs/nonEmptyString"},
+        "error_type": {"$ref": "#/$defs/nonEmptyString"},
+        "chosen": {"$ref": "#/$defs/nonEmptyString"},
+        "rejected": {"$ref": "#/$defs/nonEmptyString"},
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/message"}
+        },
+        "preference_rationale": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "content"],
+      "properties": {
+        "role": {"enum": ["system", "user", "assistant"]},
+        "content": {"$ref": "#/$defs/nonEmptyString"}
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["corpus_id", "document_id", "source_sha256", "encoding", "start_offset", "end_offset", "offset_unit"],
+      "dependentRequired": {"line_start": ["line_end"], "line_end": ["line_start"]},
+      "properties": {
+        "corpus_id": {"$ref": "#/$defs/nonEmptyString"},
+        "document_id": {"$ref": "#/$defs/nonEmptyString"},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "encoding": {"$ref": "#/$defs/nonEmptyString"},
+        "start_offset": {"type": "integer", "minimum": 0},
+        "end_offset": {"type": "integer", "minimum": 1},
+        "offset_unit": {"const": "unicode_code_point"},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1}
+      }
+    },
+    "difficulty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "basis"],
+      "properties": {
+        "level": {"enum": ["TD1", "TD2", "TD3", "TD4", "TD5", "TD6", "TD7"]},
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rationale"],
+          "properties": {
+            "rationale": {"$ref": "#/$defs/nonEmptyString"},
+            "context_span": {"type": "number", "minimum": 0},
+            "relation_distance": {"type": "number", "minimum": 0},
+            "reasoning_hops": {"type": "integer", "minimum": 0},
+            "ambiguity": {"type": "number", "minimum": 0, "maximum": 1},
+            "output_openness": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator_version", "contributors"],
+      "properties": {
+        "generator_version": {"$ref": "#/$defs/nonEmptyString"},
+        "run_id": {"$ref": "#/$defs/nonEmptyString"},
+        "prompt_id": {"$ref": "#/$defs/nonEmptyString"},
+        "prompt_version": {"$ref": "#/$defs/nonEmptyString"},
+        "contributors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/contributor"}
+        }
+      }
+    },
+    "contributor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "producer_type", "producer"],
+      "properties": {
+        "role": {"enum": ["source_author", "generator", "teacher", "reviewer", "editor"]},
+        "producer_type": {"enum": ["human", "model", "rule", "pipeline"]},
+        "producer": {"$ref": "#/$defs/nonEmptyString"},
+        "model_id": {"$ref": "#/$defs/nonEmptyString"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"producer_type": {"const": "model"}}},
+          "then": {"required": ["model_id"]}
+        }
+      ]
+    },
+    "qualityControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checks", "decision_reasons"],
+      "properties": {
+        "status": {"enum": ["candidate", "accepted", "rejected"]},
+        "checks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/check"}
+        },
+        "decision_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status"],
+      "properties": {
+        "name": {"$ref": "#/$defs/nonEmptyString"},
+        "status": {"enum": ["pass", "fail", "not_run"]},
+        "reviewer": {"$ref": "#/$defs/nonEmptyString"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}
