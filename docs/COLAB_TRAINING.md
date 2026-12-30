@@ -37,15 +37,15 @@ CPT 与 SFT 是训练目标。QLoRA 是本入口采用的参数更新方式。CP
 
 ```bash
 literature-train-qlora corpus.txt segments.jsonl split-manifest.json \
-  --output-dir runs/my-dataset/cpt-001 \
+  --output-dir runs/my-dataset/cpt \
   --dataset-id my-dataset \
   --model-id Qwen/Qwen3-4B-Base \
   --model-revision 906bfd4b4dc7f14ee4320094d8b41684abff8539 \
   --model-license Apache-2.0
 
 literature-train-sft-qlora corpus.txt segments.jsonl split-manifest.json accepted-sft.jsonl \
-  --cpt-adapter-dir runs/my-dataset/cpt-001/adapter \
-  --output-dir runs/my-dataset/sft-001 \
+  --cpt-adapter-dir runs/my-dataset/cpt/adapter \
+  --output-dir runs/my-dataset/sft \
   --dataset-id my-dataset \
   --model-id Qwen/Qwen3-4B-Base \
   --model-license Apache-2.0

@@ -109,9 +109,9 @@ literature-corpus-split-review \
 
 ## 6. 在 Colab 训练
 
-打开[`Colab QLoRA 工作流`](../notebooks/colab_qlora_workflow.ipynb)，将原文、分段文件和 manifest 放在自己的私有 Drive 路径中。设置 `DATASET_ID`、`SOURCE_CORPUS`、`ENCODING`、`PARAGRAPH_MODE`、`SPLIT_MODE` 和 `GROUPING_LEVEL`，运行切分审核单元并输入 `REVIEWED` 后，才会生成已审阅 manifest 并进入 CPT。
+在 Colab 打开[`Colab QLoRA 工作流`](../notebooks/colab_qlora_workflow.ipynb)，将运行时切换为 GPU，并把数据集放进私有 Drive。对《龙族》示例，将 TXT 和 `data/private/dragon-raja-example/segmentation-overrides.json` 放在 `MyDrive/LiteratureLLM/datasets/dragon-raja-example/`，设置 `DATASET_ID="dragon-raja-example"`、`SOURCE_CORPUS` 为该目录中的 TXT、`ENCODING="gb18030"`、`PARAGRAPH_MODE="blank"`，并让 `SEGMENTATION_OVERRIDES` 指向覆盖 JSON。
 
-首轮建议先用短运行验证数据链路、显存和检查点恢复。CPT 完成后，再准备通过质量审核的 SFT 样例。训练输出、适配器和评估样例留在私有 Drive。
+从上到下运行 notebook，检查审计和切分表。确认分组无误后才输入 `REVIEWED`。默认 `MAX_STEPS=-1` 表示训练一轮，运行 CPT 单元即可开始训练。检查点和适配器会保存到 Drive 的 `runs/dragon-raja-example/cpt/`。Colab 中断时，使用同一数据、设置和目录重新运行，notebook 会从最近检查点恢复。SFT 是可选的后续步骤，需要另行准备通过审核的指令样例。
 
 ## 7. 失败时的处理
 
